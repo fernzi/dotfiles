@@ -202,6 +202,12 @@
         ?\t [?▏ ?\t] [?\| ?\t] [?\\ ?\t]))
   ))
 
+;; A more general way to display indentation.
+;; Cause I flip-flop between tabs and spaces.
+(setup (:package indent-bars)
+  (:hook-into prog-mode conf-mode)
+  (setopt indent-bars-width-frac (/ 1.0 8)))
+
 ;; I like having a bar at column 80 -- or was it 72?
 (setup display-fill-column-indicator
   (:hook-into prog-mode text-mode conf-mode)
