@@ -1,6 +1,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; -*- lexical-binding: t -*-
 ;;; Fern's Dotfiles -- Emacs - User Settings
-;; https://github.com/fernzi/dotfiles
+;; https://codeberg.org/fernzi/home
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Easy configuration variables,
@@ -23,11 +23,13 @@
 ;;;; Startup screen niceties.
 ;; I may not actually remember where all the quotes come from.
 (defconst my/db-title "Fern's Fantastic Emacs")
-(defconst my/db-homepage "https://github.com/fernzi/dotfiles")
+(defconst my/db-homepage "https://codeberg.org/fernzi/home")
 (defconst my/db-messages
   '("...until hope has fully withered."
     "I should say something funny, but it makes me want to die."
+    "I'm kind, not nice."
     "It's not me, it's you."
+    "No es que no te quiera, es que te quiero lejos."
     "Oh, no, no... I'm not beautiful. Just very, very pretty."
     "Simple and clean is the way that you're making me feel tonight."
     "Stay weirder!"
