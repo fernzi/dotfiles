@@ -1,6 +1,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; -*- lexical-binding: t -*-
 ;;; Fern's Dotfiles -- Emacs Text Editor
-;; https://github.com/fernzi/dotfiles
+;; https://codeberg.org/fernzi/home
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Welcome to my Emacs, fellow traveler!
@@ -45,16 +45,7 @@
 ;; when all's done the same way, if you ask me.
 
 (setup emacs
-  (:option
-   ;; Gotta love how we all hide the menus that show
-   ;; you how to do everything and then complain that
-   ;; Emacs "lacks discoverability."
-   menu-bar-mode nil
-   scroll-bar-mode nil
-   tool-bar-mode nil
-   tooltip-mode nil
-
-   ;; Neaten up the editor as well.
+  (setopt
    line-spacing (or (bound-and-true-p my/line-spacing) 0)
 
    ;; Make TABs a bit saner.
@@ -82,7 +73,7 @@
     (:hook-into minibuffer-setup-hook)))
 
 (setup frame
-  (:option
+  (setopt
    ;; Let's make the cursor a bit more pleasing to the eye.
    ;; The timing is based on Firefox's. Fairly sure it's identical.
    cursor-type 'bar
@@ -102,27 +93,25 @@
 ;;   (windmove-default-keybindings 'control))
 
 (setup savehist
-  (:option history-length 10000
-           history-delete-duplicates t
-           savehist-mode 1))
+  (setopt history-length 10000
+          history-delete-duplicates t
+          savehist-mode t))
 
 (setup recentf
-  (:option recentf-max-saved-items 50
-           recentf-exclude
-             '("COMMIT_EDITMSG\\'"
-               ".*-autoloads\\.el\\'"
-               "emacs/[0-9.]+/lisp/.*\\.el\\(\\.gz\\)?\\'"
-               "[/\\]elpa/")))
+  (setopt recentf-max-saved-items 50
+          recentf-exclude '("COMMIT_EDITMSG\\'"
+                            ".*-autoloads\\.el\\'"
+                            "emacs/[0-9.]+/lisp/.*\\.el\\(\\.gz\\)?\\'"
+                            "[/\\]elpa/")))
 
 ;; Get all that rubbish outta my config dir.
 (setup (:package no-littering)
-  (:option
-   no-littering-etc-directory
-     (expand-file-name "emacs/conf" (xdg-data-home))
-   no-littering-var-directory
-     (expand-file-name "emacs/data" (xdg-data-home))
-   lock-file-name-transforms
-     `((".*" ,(no-littering-expand-var-file-name "lock/") t)))
+  (setopt no-littering-etc-directory
+          (expand-file-name "emacs/conf" (xdg-data-home))
+          no-littering-var-directory
+          (expand-file-name "emacs/data" (xdg-data-home))
+          lock-file-name-transforms
+          `((".*" ,(no-littering-expand-var-file-name "lock/") t)))
   (no-littering-theme-backups))
 
 ;;; Editor Appearance ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -163,8 +152,8 @@
 ;; between em and the text without modifying Emacs' C source,
 ;; so I just turned them off, and I've survived so far.
 (setup display-line-numbers
-  (:option display-line-numbers-type 'visual
-           display-line-numbers-width-start 999))
+  (setopt display-line-numbers-type 'visual
+          display-line-numbers-width-start 999))
 
 ;; Highlight the current line.
 ;; Looks pretty bad by default,
@@ -178,7 +167,7 @@
   (:hook-into prog-mode text-mode conf-mode)
   ;; (:with-mode whitespace-cleanup
   ;;   (:hook-into prog-mode text-mode conf-mode))
-  (:option
+  (setopt
    ;; Highlight trailing spaces, empty lines, and whatnot.
    ;; There doesn't seem to be a convenient way of activating
    ;; marks only for trailing spaces, annoyingly.
@@ -211,13 +200,13 @@
 ;; I like having a bar at column 80 -- or was it 72?
 (setup display-fill-column-indicator
   (:hook-into prog-mode text-mode conf-mode)
-  (:option display-fill-column-indicator-character ?▕))
+  (setopt display-fill-column-indicator-character ?▕))
 
 ;; Highlight matching parentheses.
 ;; And get rid of the delay cause why even?
 (setup paren
-  (:option show-paren-mode t
-           show-paren-delay 0))
+  (setopt show-paren-mode t
+          show-paren-delay 0))
 
 (setup electric-pair
   (:with-feature electric-pair-local
@@ -242,22 +231,19 @@
 (setup flyspell
   ;; (:hook-into text-mode)
   ;; (:with-feature flyspell-prog (:hook-into prog-mode))
-  (:option ispell-program-name
-             (cl-some 'executable-find
-                      '("enchant-2"
-                        "enchant"
-                        "aspell"
-                        "hunspell"))
-           ispell-dictionary "en_US"))
+  (setopt ispell-program-name (my/any-which "enchant-2"
+                                            "enchant"
+                                            "aspell"
+                                            "hunspell")
+          ispell-dictionary "en_US"))
 
 ;;;; Undo History
 ;; Been using `undo-only' instead of a package,
 ;; and it's worked just fine, so now we're only using
 ;; `undo-fu-session' for the persistent undo history.
 (setup (:package undo-fu-session)
-  (:option
-   undo-fu-session-compression nil
-   undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'"))
+  (setopt undo-fu-session-compression nil
+          undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'"))
   (undo-fu-session-global-mode))
 
 ;;;; Modal editing.
@@ -277,12 +263,12 @@
 ;; is a better fit for Emacs, so I use `ryo-modal' to
 ;; achieve something similar.
 (setup (:package ryo-modal)
-  (:global "<escape>" ryo-modal-mode)
   ;; Custom keyword for `setup'.
   (defsetup :ryo (&rest keys)
     "Bind several keys in `ryo-modal-mode'"
     :after-loaded t
-    `(with-eval-after-load 'ryo-modal (ryo-modal-keys ,@keys))))
+    `(with-eval-after-load 'ryo-modal (ryo-modal-keys ,@keys)))
+  (keymap-global-set "<escape>" 'ryo-modal-mode))
 
 ;; Tried to get most of the keys to behave as close
 ;; to the real Kakoune as I could, but this is kinda WIP.
@@ -408,14 +394,13 @@
 ;; …and Orderless, and Marginalia, and…
 
 (setup (:package vertico)
-  (:option vertico-resize nil)
+  (setopt vertico-resize nil)
   (vertico-mode))
 
 (setup (:package orderless)
-  (:option completion-styles '(orderless)
-           completion-category-defaults nil
-           completion-category-overrides
-           '((file (styles partial-completion)))))
+  (setopt completion-styles '(orderless basic)
+          completion-category-defaults nil
+          completion-category-overrides '((file (styles partial-completion)))))
 
 (setup (:package marginalia)
   (marginalia-mode)
@@ -426,11 +411,11 @@
   (:with-map corfu-map
     (:bind "TAB" corfu-next
            "S-TAB" corfu-previous))
-  (:option corfu-auto t
-           corfu-cycle t
-           corfu-quit-no-match t
-           corfu-quit-at-boundary t
-           global-corfu-mode t))
+  (setopt corfu-auto t
+          corfu-cycle t
+          corfu-quit-no-match t
+          corfu-quit-at-boundary t
+          global-corfu-mode t))
 
 ;; (setup (:package cape)
 ;; )
@@ -440,18 +425,16 @@
 ;; and I very much doubt anyone actually does.
 ;; So let's give ourselves a hand, okay?
 (setup which-key
-  (which-key-mode)
-  (:option which-key-idle-delay 1
-           which-key-idle-secondary-delay 0.2
-           (prepend which-key-replacement-alist)
-           '((nil . "ryo:.*:") . (nil . ""))))
+  (setopt which-key-idle-delay 1.0
+          which-key-idle-secondary-delay 0.2)
+  (which-key-mode))
 
 ;;; Utilities ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (setup dired
   (:hook dired-hide-details-mode)
-  (:option dired-listing-switches "-Ahlp --group-directories-first"
-           dired-dwim-target t)
+  (setopt dired-listing-switches "-Ahlp --group-directories-first"
+          dired-dwim-target t)
   (:ryo ("g j" dired-jump)))
 
 ;; (setup grep
@@ -466,18 +449,17 @@
   (:require nerd-icons))
 
 (setup (:package spacious-padding)
-  (:option spacious-padding-widths
-           `(:internal-border-width 0
-             :mode-line-width 8))
+  (setopt spacious-padding-widths '(:internal-border-width 0
+                                    :mode-line-width 8))
   (spacious-padding-mode 1))
 
 ;; Fancy mode line/status bar.
 ;; It even shows when Ryo's active and everything!
 (setup (:package doom-modeline)
+  (setopt column-number-mode t
+          doom-modeline-buffer-file-name-style 'buffer-name
+          doom-modeline-major-mode-icon nil)
   (doom-modeline-mode t)
-  (:option column-number-mode t
-           doom-modeline-buffer-file-name-style 'buffer-name
-           doom-modeline-major-mode-icon nil)
   ;; The pointless bar won't go away unless we set it like this,
   ;; after `doom-modeline' loaded, without using the custom system.
   (setq doom-modeline-bar-width 0))
@@ -504,7 +486,7 @@
    `(dashboard-heading
      ((t (:inherit font-lock-function-name-face
           :height ,(truncate (* 1.2 my/font-size)))))))
-  (:option
+  (setopt
    initial-buffer-choice
      (when (or noninteractive (daemonp))
        (lambda () (get-buffer-create dashboard-buffer-name)))
@@ -595,20 +577,17 @@
 (setup c-ts-mode
   (:file-match "\\.lsl\\'")             ; Purdy janky.
   (:hook eglot-ensure)
-  (:option
-   (prepend major-mode-remap-alist) '(c-mode . c-ts-mode)
-   c-ts-mode-indent-offset my/tab-width
-   c-ts-mode-indent-style "linux"))
+  (push '(c-mode . c-ts-mode) major-mode-remap-alist)
+  (setopt c-ts-mode-indent-offset my/tab-width
+          c-ts-mode-indent-style "linux"))
 
 (setup c++-ts-mode
   (:file-match "\\.c\\(c\\|pp\\|xx\\|++\\)m\\'")
   (:hook eglot-ensure)
-  (:option
-   (prepend major-mode-remap-alist) '(c++-mode . c++-ts-mode)))
+  (push '(c++-mode . c++-ts-mode) major-mode-remap-alist))
 
 (setup c-or-c++-ts-mode
-  (:option
-   (prepend major-mode-remap-alist) '(c-or-c++-mode . c-or-c++-ts-mode)))
+  (push '(c-or-c++-mode . c-or-c++-ts-mode) major-mode-remap-alist))
 
 ;;;; CMake
 
@@ -620,7 +599,7 @@
 
 (setup css-mode
   (:file-match "\\.rasi\\'")
-  (:option css-indent-offset my/tab-width))
+  (setopt css-indent-offset my/tab-width))
 
 ;;;; Emacs Lisp
 
@@ -646,14 +625,14 @@
   (:file-match "\\.go\\'"
                "go\\.mod\\'")
   (:hook eglot-ensure)
-  (:option go-ts-mode-indent-offset my/tab-width))
+  (setopt go-ts-mode-indent-offset my/tab-width))
 
 ;;;; Lua
 
 (setup lua-ts-mode
   (:file-match "\\.lua\\'")
   (:hook eglot-ensure)
-  (:option lua-ts-indent-offset my/tab-width))
+  (setopt lua-ts-indent-offset my/tab-width))
 
 ;;;; Markdown
 
@@ -667,22 +646,20 @@
 
 (setup (:package meson-mode)
   (:file-match "meson(\\.build|_options.txt)\\'")
-  (:option meson-indent-basic my/tab-width))
+  (setopt meson-indent-basic my/tab-width))
 
 ;;;; Perl
 
 (setup cperl-mode
-  (:option
-   (prepend major-mode-remap-alist) '(perl-mode . cperl-mode)
-   cperl-indent-parens-as-block t
-   cperl-close-paren-offset (- my/tab-width)))
+  (push '(perl-mode . cperl-mode) major-mode-remap-alist)
+  (setopt cperl-indent-parens-as-block t
+          cperl-close-paren-offset (- my/tab-width)))
 
 ;;;; Python
 
 (setup python-ts-mode
   (:hook eglot-ensure)
-  (:option
-   (prepend major-mode-remap-alist) '(python-mode . python-ts-mode)))
+  (push '(python-mode . python-ts-mode) major-mode-remap-alist))
 
 ;;;; Qt (Quick)
 
@@ -700,13 +677,12 @@
   (:file-match "\\.ebuild\\'"
                "PKGBUILD"
                "lfrc")
-  (:option sh-basic-offset my/tab-width))
+  (setopt sh-basic-offset my/tab-width))
 
 ;;;; TOML
 
 (setup toml-ts-mode
-  (:option
-   (prepend major-mode-remap-alist) '(conf-toml-mode . toml-ts-mode)))
+   (push '(conf-toml-mode . toml-ts-mode) major-mode-remap-alist))
 
 ;;;; Type/JavaScript
 
@@ -725,7 +701,8 @@
   (:file-match "\\.j2\\'"
                "\\.jinja2?\\'"
                "\\.liquid\\'"
-               "\\.njk\\'")
+               "\\.njk\\'"
+               "\\.vto\\'")
   (:hook (lambda ()
            (setq web-mode-markup-indent-offset my/tab-width
                  web-mode-attr-indent-offset my/tab-width
@@ -735,8 +712,10 @@
 ;;;; YAML
 
 (setup yaml-ts-mode
-  (:file-match "\\.clang-[a-z]+\\'")
-  (:option (prepend major-mode-remap-alist) '(yaml-mode . yaml-ts-mode)))
+  (:file-match "\\.ya?ml\\'"
+               "\\.clang-[a-z]+\\'"
+               "\\.bu\\'")
+  (push '(yaml-mode . yaml-ts-mode) major-mode-remap-alist))
 
 ;; One package's notable for its absence…
 ;; I don't really use Org Mode. Such a rebel.

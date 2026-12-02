@@ -132,6 +132,15 @@
   (with-current-buffer buf
     (setq mode-line-format nil)))
 
+;;; Frame Appearance ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; Gotta love how we all hide the menus that show
+;; you how to do everything and then complain that
+;; Emacs "lacks discoverability."
+(menu-bar-mode 0)
+(tool-bar-mode 0)
+(scroll-bar-mode 0)
+
 ;; Set the default frame options early
 ;; for minimum pops and moves.
 (setq default-frame-alist

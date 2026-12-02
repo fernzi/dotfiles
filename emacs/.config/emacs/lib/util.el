@@ -1,6 +1,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; -*- lexical-binding: t -*-
 ;;; Fern's Dotfiles -- Emacs - Utility functions
-;; https://github.com/fernzi/dotfiles
+;; https://codeberg.org/fernzi/home
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Various miscellaneous utilities.
@@ -14,9 +14,18 @@
   "Revert current buffer without confirmation."
   (interactive)
   (revert-buffer nil t t)
-  (message (concat "Reverted buffer `" (buffer-name) "'")))
+  (message "Reverted buffer `%s'" (buffer-name)))
 
 ;;; Regular Functions ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun my/any-which (cmd &rest rest)
+  "Search `exec-path' for every element in CMDS and return the first one found.
+Return nil if none of the elements is found in `exec-path'.
+
+\n(fn CMDS...)"
+  (or (executable-find cmd)
+      (when rest
+        (apply 'my/any-which rest))))
 
 ;; Don't believe Emacs has this as a function,
 ;; but checking if the average char width is larger
