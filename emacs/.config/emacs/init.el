@@ -382,12 +382,13 @@
 
    ;; Leader prefix:
    ("SPC"
-    (;; Emacs' default chords, for convenience:
+    (("b"
+      (("b" switch-to-buffer)
+       ("k" kill-current-buffer)
+       ("r" my/revert-buffer)))
      ("c" "C-c")
      ("h" "C-h")
-     ;; Buffer shenanigans:
-     ("k" kill-current-buffer)
-     ("r" my/revert-buffer)))
+     ("p" "C-x p")))
 
    ;; Prefix arguments:
    ("0" "M-0" :norepeat t)
@@ -553,13 +554,13 @@
     (:hook eldoc-box-hover-at-point-mode))
   (:ryo
    (:mode 'eglot--managed-mode)
-   ("SPC l" (("a" eglot-code-actions)
-             ("d" eglot-find-declaration)
-             ("f" eglot-format)
-             ("F" eglot-format-buffer)
-             ("i" eglot-find-implementation)
-             ("r" eglot-rename)
-             ("y" eglot-find-typeDefinition)))))
+   ("l" (("a" eglot-code-actions)
+         ("d" eglot-find-declaration)
+         ("f" eglot-format)
+         ("F" eglot-format-buffer)
+         ("i" eglot-find-implementation)
+         ("r" eglot-rename)
+         ("y" eglot-find-typeDefinition)))))
 
 ;; Also, wish major modes would just do what I want,
 ;; instead of having to set an option in all of them just
