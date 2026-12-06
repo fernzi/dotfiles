@@ -83,15 +83,6 @@
 (require 'conf)
 (require 'util)
 
-;; Setting this makes Emacs start slighly faster,
-;; at least for me. Don't ask me why that is.
-;; Also, please stop flashbanging me on startup.
-(set-face-attribute
- 'default nil
- :family my/font-monospace
- :height my/font-size
- :background "#202020")
-
 (unless noninteractive
   (setq frame-inhibit-implied-resize t)
 
