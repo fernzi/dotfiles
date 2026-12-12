@@ -13,11 +13,6 @@
 (setq gc-cons-threshold (* 80 1024 1024)
       gc-cons-percentage 0.2)
 
-;; Supress loading the site-lisp files.
-;; We undo this at the end after init's over.
-(put 'site-run-file 'orig-value site-run-file)
-(setq site-run-file nil)
-
 (when (boundp 'load-path-filter-function)
   (setq load-path-filter-function
         #'load-path-filter-cache-directory-files))
@@ -151,32 +146,3 @@
 (setq-default
  left-margin-width (car-safe my/margin-width)
  right-margin-width (car-safe (cdr-safe my/margin-width)))
-
-;;; Reset Some Stuff ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(require 'cl-lib)
-
-(define-advice startup--load-user-init-file
-    (:around (fn &rest args) undo-hacks)
-  (let (init)
-    (unwind-protect
-        ;; Load site-lisp files, suppressing messages.
-        (progn
-          (when (setq site-run-file (get 'site-run-file 'orig-value))
-            (let (inhibit-startup-screen inhibit-startup-screen)
-              (cl-flet ((load-file (f)
-                          (load f nil 'nomessage))
-                        (load (f &optional ne nm &rest as)
-                          (load f ne t as)))
-                (load site-run-file t t))))
-          (apply fn args)
-          (setq init t))
-      ;; The hook tha resets the display inhibition might not
-      ;; run if our init file has errors, so we do it here.
-      (when (or (not init) init-file-had-error)
-        (my//hook/reset-inhibited-vars))
-      (advice-remove #'tool-bar-setup #'ignore)
-      ;; Reset the mode line format now that init's done.
-      (unless (default-toplevel-value 'mode-line-format)
-        (setq-default mode-line-format
-                      (get 'mode-line-format 'orig-value))))))
