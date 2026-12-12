@@ -18,39 +18,41 @@
 (put 'site-run-file 'orig-value site-run-file)
 (setq site-run-file nil)
 
+(when (boundp 'load-path-filter-function)
+  (setq load-path-filter-function
+        #'load-path-filter-cache-directory-files))
+
+(let ((orig-file-name-handler-alist file-name-handler-alist)
+      (orig-load-suffixes load-suffixes)
+      (orig-load-file-rep-suffixes load-file-rep-suffixes))
+  ;; These usually run every time Emacs loads a file.
+  (setq file-name-handler-alist nil
+        load-file-rep-suffixes '("")
+        load-suffixes '(".elc" ".el"))
+
+  ;; Set back that stuff to something saner after Emacs' started.
+  (add-hook
+   'emacs-startup-hook
+   (defun my//hook/reset-file-name-handler ()
+     (setq load-suffixes orig-load-suffixes
+           load-file-rep-suffixes orig-load-file-rep-suffixes
+           file-name-handler-alist orig-file-name-handler-alist))
+   101))
+
 (require 'xdg)
 
 (when (eval-when-compile (featurep 'native-compile))
   ;; And this saves a bit of time wasted on compilation.
   ;; Emacs' native-compiled files should already come compiled,
   ;; and rather not do even more IO everytime code gets loaded.
-  (setq native-comp-deferred-compilation nil
+  (setq native-comp-jit-compilation nil
         native-comp-async-report-warnings-errors 'silent ; Just in case
         load-prefer-newer noninteractive)
 
   ;; Get Emacs' native comp cache out of my configs.
   (when (boundp 'native-comp-eln-load-path)
-    (let ((cdir (expand-file-name "emacs/eln/" (xdg-cache-home))))
-      ;; Emacs 28 seems to be pretty wonky about this.
-      ;; Sometimes find the `eln-cache' directory in my configs
-      ;; even if this is set.
-      (if (version< emacs-version "29")
-          (add-to-list 'native-comp-eln-load-path cdir)
-        (startup-redirect-eln-cache cdir)))))
-
-(let ((orig-value file-name-handler-alist))
-  ;; These usually run every time Emacs loads a file.
-  ;; Yaaaah, rather not right now.
-  (setq-default file-name-handler-alist nil)
-
-  ;; Set back that stuff to something saner after Emacs' started.
-  ;; We append the original values to it in case it was modified
-  ;; since we un-set it.
-  (add-hook 'emacs-startup-hook
-    (defun my//hook/reset-file-name-handler-alist ()
-      (set-default-toplevel-value
-       'file-name-handler-alist
-       (delete-dups (append file-name-handler-alist orig-value))))))
+    (startup-redirect-eln-cache
+     (file-name-concat (xdg-cache-home) "emacs" "eln"))))
 
 ;;; Package Management ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -61,7 +63,7 @@
 ;; Get packages into a place that makes more sense.
 ;; Please, they're not configuration.
 (setq package-user-dir
-      (expand-file-name "emacs/elpa" (xdg-data-home)))
+      (file-name-concat (xdg-cache-home) "emacs" "elpa"))
 
 ;; The default repos plus MELPA.
 ;; Only wish a lotta people didn't go like
